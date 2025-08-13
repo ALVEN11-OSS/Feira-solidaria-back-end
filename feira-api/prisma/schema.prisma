@@ -19,3 +19,32 @@ model Usuario{
   data_nasc DateTime
   email String @unique
 }
+
+model Produto {
+  id_produto         Int       @id @default(autoincrement())
+  nome               String
+  id_categoria       Int
+  descricao          String
+  id_usuarioAnunciante Int
+  preco              Decimal   @db.Decimal(10,2)
+  estoque            Int
+  url_imagem         String
+
+  categoria          Categoria @relation(fields: [id_categoria], references: [id_categoria])
+  usuarioAnunciante  Usuario   @relation("UsuarioProdutos", fields: [id_usuarioAnunciante], references: [id_usuario])
+  transacoes         Transacao[]
+}
+
+model Transacao {
+  id_transacao       Int    @id @default(autoincrement())
+  id_produto         Int
+  id_usuario_comprador Int
+  data               DateTime
+  id_usuario_vendedor Int
+  valor_total        Decimal   @db.Decimal(10,2)
+  quantidade         Int
+
+  produto            Produto   @relation(fields: [id_produto], references: [id_produto])
+  comprador          Usuario   @relation("Comprador", fields: [id_usuario_comprador], references: [id_usuario])
+  vendedor           Usuario   @relation("Vendedor", fields: [id_usuario_vendedor], references: [id_usuario])
+}
