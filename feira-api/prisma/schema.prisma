@@ -18,12 +18,6 @@ model Usuario{
   nome String?
   data_nasc DateTime
   email String @unique
-
-  produtos Produto[] @relation("UsuarioProdutos")
-  compras Transacao[] @relation("Comprador")
-  vendas Transacao[] @relation("Vendedor")
-  doacoes Doacao[]
-  doacoes_recebidas Doacao[] @relation("ReceptorDoacao")
 }
 
 model Produto {
@@ -53,33 +47,4 @@ model Transacao {
   produto            Produto   @relation(fields: [id_produto], references: [id_produto])
   comprador          Usuario   @relation("Comprador", fields: [id_usuario_comprador], references: [id_usuario])
   vendedor           Usuario   @relation("Vendedor", fields: [id_usuario_vendedor], references: [id_usuario])
-}
-
-model Categoria {
-  id_categoria Int @id @default(autoincrement())
-  nome String @unique
-  descricao String?
-  created_at DateTime @default(now())
-  
-  produtos Produto[]
-}
-
-model Doacao {
-  id_doacao          Int       @id @default(autoincrement())
-  id_usuario_doador  Int
-  titulo             String
-  descricao          String
-  categoria          String
-  localizacao        String
-  url_imagem         String?
-  disponivel         Boolean   @default(true)
-  data_doacao        DateTime  @default(now())
-  data_retirada      DateTime?
-  id_usuario_receptor Int?
-  observacoes        String?
-  created_at         DateTime  @default(now())
-  updated_at         DateTime  @updatedAt
-
-  doador             Usuario   @relation(fields: [id_usuario_doador], references: [id_usuario])
-  receptor           Usuario?  @relation("ReceptorDoacao", fields: [id_usuario_receptor], references: [id_usuario])
 }
