@@ -13,38 +13,100 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Usuario{
-  id_usuario Int @id @default(autoincrement())
-  nome String?
-  data_nasc DateTime
-  email String @unique
+enum StatusProduto {
+  DISPONIVEL
+  RESERVADO
+  INDISPONIVEL   // após entregue ou cancelado
+}
+
+enum StatusDoacao {
+  PENDENTE       // contato iniciado
+  CONCLUIDA      // item entregue
+  CANCELADA
+}
+
+model Usuario {
+  id_usuario   Int       @id @default(autoincrement())
+  nome         String
+  email        String    @unique
+  senhaHash    String
+  telefone     String?
+  cidade       String?
+  bairro       String?
+  avatarUrl    String?
+
+  produtos     Produto[]         // itens que o usuário doa
+  doacoesFeitas   Doacao[] @relation("DoacoesFeitas")     // onde atuou como doador
+  doacoesRecebidas Doacao[] @relation("DoacoesRecebidas") // onde atuou como receptor
+  mensagens        Mensagem[]
+
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Categoria {
+  id_categoria Int      @id @default(autoincrement())
+  nome         String   @unique
+  produtos     Produto[]
 }
 
 model Produto {
-  id_produto         Int       @id @default(autoincrement())
-  nome               String
-  id_categoria       Int
-  descricao          String
-  id_usuarioAnunciante Int
-  preco              Decimal   @db.Decimal(10,2)
-  estoque            Int
-  url_imagem         String
+  id_produto   Int            @id @default(autoincrement())
+  titulo       String
+  descricao    String
+  condicao     String?        // ex.: novo, pouco uso… (pode virar enum depois)
+  imagemUrl    String?
+  status       StatusProduto  @default(DISPONIVEL)
+  quantidade   Int            @default(1)
 
-  categoria          Categoria @relation(fields: [id_categoria], references: [id_categoria])
-  usuarioAnunciante  Usuario   @relation("UsuarioProdutos", fields: [id_usuarioAnunciante], references: [id_usuario])
-  transacoes         Transacao[]
+  cidade       String?
+  bairro       String?
+  endereco     String?
+
+  doadorId     Int
+  categoriaId  Int
+  doador       Usuario   @relation(fields: [doadorId], references: [id_usuario])
+  categoria    Categoria @relation(fields: [categoriaId], references: [id_categoria])
+
+  // quando o item for doado, o registro da doação fica em Doacao
+  doacoes      Doacao[]
+
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([status, categoriaId, cidade])
 }
 
-model Transacao {
-  id_transacao       Int    @id @default(autoincrement())
-  id_produto         Int
-  id_usuario_comprador Int
-  data               DateTime
-  id_usuario_vendedor Int
-  valor_total        Decimal   @db.Decimal(10,2)
-  quantidade         Int
+model Doacao {
+  id_doacao    Int           @id @default(autoincrement())
+  status       StatusDoacao  @default(PENDENTE)
+  quantidade   Int           @default(1)
+  observacao   String?
+  criadaEm     DateTime      @default(now())
+  concluidaEm  DateTime?
 
-  produto            Produto   @relation(fields: [id_produto], references: [id_produto])
-  comprador          Usuario   @relation("Comprador", fields: [id_usuario_comprador], references: [id_usuario])
-  vendedor           Usuario   @relation("Vendedor", fields: [id_usuario_vendedor], references: [id_usuario])
+  produtoId    Int
+  doadorId     Int
+  receptorId   Int?
+
+  produto      Produto  @relation(fields: [produtoId], references: [id_produto])
+  doador       Usuario  @relation("DoacoesFeitas", fields: [doadorId], references: [id_usuario])
+  receptor     Usuario? @relation("DoacoesRecebidas", fields: [receptorId], references: [id_usuario])
+
+  mensagens    Mensagem[]
+
+  // Evita múltiplas doações simultâneas do mesmo doador para o mesmo produto em aberto
+  @@unique([produtoId, doadorId, status], map: "uniq_doacao_aberta")
+}
+
+model Mensagem {
+  id_mensagem  Int       @id @default(autoincrement())
+  conteudo     String
+  enviadoEm    DateTime  @default(now())
+
+  autorId      Int
+  doacaoId     Int
+
+  autor        Usuario   @relation(fields: [autorId], references: [id_usuario])
+  doacao       Doacao    @relation(fields: [doacaoId], references: [id_doacao])
 }
