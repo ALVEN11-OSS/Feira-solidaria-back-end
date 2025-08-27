@@ -1,5 +1,19 @@
 {
+  "name": "feira-api",
+  "version": "1.0.0",
+  "description": "Projeto com Prisma",
+  "main": "index.js",
+  "scripts": {
+    "dev": "node index.js",
+    "prisma:generate": "npx prisma generate",
+    "prisma:migrate": "npx prisma migrate dev",
+    "prisma:studio": "npx prisma studio",
+    "prisma:reset": "npx prisma migrate reset"
+  },
   "devDependencies": {
     "prisma": "^6.13.0"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.13.0"
   }
 }
