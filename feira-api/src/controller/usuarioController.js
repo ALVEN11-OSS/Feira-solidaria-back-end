@@ -1,10 +1,10 @@
-const{ getAllUsuario,getUsuarioById, addUsuario, updateUsuario,deleteUsuario} = require('../models/usuarioModel');
+const{ getAllUsuariosHandler,getUsuarioById,addUsuarioHandler, updateUsuario,deleteUsuario} = require('../models/usuarioModel');
 
 
 const getAllUsuariosHandler = async(req, res) =>{
     try{
         const usuarios = await getAllUsuarios();
-        res.status(200).json(alunos);
+        res.status(200).json(usuario);
     }
 
     catch(error){
