@@ -1,95 +1,77 @@
-const{ getAllUsuariosHandler,getUsuarioById,addUsuarioHandler, updateUsuario,deleteUsuario} = require('../models/usuarioModel');
+const { getAllUsuarios, getUsuarioById, addUsuario, updateUsuario, deleteUsuario } = require('../models/usuarioModel');
 
-
-const getAllUsuariosHandler = async(req, res) =>{
-    try{
+const getAllUsuariosHandler = async (req, res) => {
+    try {
         const usuarios = await getAllUsuarios();
-        res.status(200).json(usuario);
+        res.status(200).json(usuarios);
+    } catch (error) {
+        res.status(500).json({ error: error.message || "Erro ao buscar usuários" });
     }
+};
 
-    catch(error){
-        res.status(500).json({error: error.message || "Erro ao buscar usuarios"});
-    }
-
-}
-
-const getUsuarioByIdHandler = async(req, res) => {
+const getUsuarioByIdHandler = async (req, res) => {
     const id = parseInt(req.params.id_usuario);
 
-    try{
+    try {
         const usuario = await getUsuarioById(id);
 
-        if(!usuario){
-            return res.status(404).json({error: "Usuario não encontrado"});
+        if (!usuario) {
+            return res.status(404).json({ error: "Usuário não encontrado" });
         }
 
         res.status(200).json(usuario);
+    } catch (error) {
+        res.status(500).json({ error: error.message || "Erro ao buscar usuário" });
+    }
+};
+
+const addUsuarioHandler = async (req, res) => {
+    const { nome, data_nascimento, email, senhaHash, telefone, cidade, bairro } = req.body;
+
+    if (!nome) {
+        return res.status(400).json({ error: "Nome é obrigatório" });
     }
 
-    catch(error){
-        res.status(500).json({error: "Erro ao buscar usuario"});
-    }   
-
-}
-
-const addUsuarioHandler = async(req, res) => {
-
-    const{nome, data_nascimento, email, senhaHash, telefone, cidade, bairro} = req.body;
-
-    if(!nome){
-        return res.status(400).json({error: "Nome é obrigatório"});
-    }
-
-    try{
+    try {
         const usuario = await addUsuario(nome, data_nascimento, email, senhaHash, telefone, cidade, bairro);
         res.status(201).json(usuario);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
     }
+};
 
-    catch(error){
-        res.status(500).json({error: error.message});
-    }
-
-}
-
-const updateUsuarioHandler = async(req, res) => {
-
+const updateUsuarioHandler = async (req, res) => {
     const id_usuario = parseInt(req.params.id_usuario);
+    const { nome, data_nascimento, email, senhaHash, telefone, cidade, bairro } = req.body;
 
-    const{ nome, data_nascimento, email, senhaHash, telefone, cidade, bairro } = req.body;
-
-    if(!nome){
-        return res.status(400).json({error: "Nome é obrigatório"});
+    if (!nome) {
+        return res.status(400).json({ error: "Nome é obrigatório" });
     }
 
-    try{
+    try {
         const usuario = await updateUsuario(id_usuario, nome, data_nascimento, email, senhaHash, telefone, cidade, bairro);
-
         res.status(200).json(usuario);
-    }
-
-    catch(error){
-        if(error.message === 'Usuario não encontrado'){
-            return res.status(404).json({error: "Usuario não encontrado"});
+    } catch (error) {
+        if (error.message === 'Usuario não encontrado') {
+            return res.status(404).json({ error: "Usuário não encontrado" });
         }
-        res.status(500).json({error: "Erro ao atualizar usuario"});
+        res.status(500).json({ error: error.message || "Erro ao atualizar usuário" });
     }
-}
+};
 
-const deleteUsuarioHandler = async(req, res) => {
+const deleteUsuarioHandler = async (req, res) => {
     const id_usuario = parseInt(req.params.id_usuario);
 
-    try{
-        const usuario = await deleteUsuario(id_usuario);
-        res.status(200).json({message: "Usuario deletado com sucesso"});
-    }
-
-    catch(error){
-        if(error.message === 'Usuario não encontrado'){
-            return res.status(404).json({error: "Usuario não encontrado"});
+    try {
+        await deleteUsuario(id_usuario);
+        res.status(200).json({ message: "Usuário deletado com sucesso" });
+    } catch (error) {
+        if (error.message === 'Usuario não encontrado') {
+            return res.status(404).json({ error: "Usuário não encontrado" });
         }
-        res.status(500).json({error: "Erro ao deletar usuario"});
+        res.status(500).json({ error: error.message || "Erro ao deletar usuário" });
     }
-}
+};
 
 module.exports = {
     getAllUsuariosHandler,
