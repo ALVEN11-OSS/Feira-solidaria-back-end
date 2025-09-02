@@ -1,5 +1,6 @@
 const prisma = require('../prisma');
 
+// Criação de categoria
 const getAllCategoria = async () => {
     return prisma.Categoria.findMany({
        orderBy: {

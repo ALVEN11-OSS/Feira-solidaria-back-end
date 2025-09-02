@@ -1,8 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const {getAllUsuarioHandler,getUsuarioByIdHandler,addUsuarioHandler,updateUsuarioHandler,deleteUsuarioHandler} = require('../controllers/usuarioController');
+const {getAllUsuariosHandler,getUsuarioByIdHandler,addUsuarioHandler,updateUsuarioHandler,deleteUsuarioHandler} = require('../controller/usuarioController');
 
-router.get('/', getAllUsuarioHandler);
+router.get('/', getAllUsuariosHandler);
 router.get('/:id_usuario', getUsuarioByIdHandler);
 router.post('/', addUsuarioHandler);
 router.put('/:id_usuario', updateUsuarioHandler);
