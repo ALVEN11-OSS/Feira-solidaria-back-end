@@ -1,18 +1,11 @@
-import { routes } from "express";
-import {
-    getCategorias,
-    getCategoriaById,
-    createCategoria,
-    updateCategoria,
-    deleteCategoria
-} from "../controllers/categoriaController.js";
+const express = require('express');
+const router = express.Router();
+const { getAllCategoriasHandler, getCategoriaByIdHandler, addCategoriaHandler, updateCategoriaHandler, deleteCategoriaHandler } = require('../controller/categoriaController');
 
-const router = Router();
+router.get('/', getAllCategoriasHandler);
+router.get('/:id_categoria', getCategoriaByIdHandler);
+router.post('/', addCategoriaHandler);
+router.put('/:id_categoria', updateCategoriaHandler);
+router.delete('/:id_categoria', deleteCategoriaHandler);
 
-router.get("/", getCategorias);
-router.get("/:id", getCategoriaById);
-router.post("/", createCategoria);
-router.put("/:id", updateCategoria);
-router.delete("/:id", deleteCategoria);
-
-export default router;
+module.exports = router;

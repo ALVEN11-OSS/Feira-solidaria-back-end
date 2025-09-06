@@ -11,7 +11,7 @@ const getAllUsuarios = async () => {
 const getUsuarioById = async (id) => {
     return prisma.Usuario.findUnique({
         where: { 
-            id: id 
+            id_usuario: id 
         }
     });
 }

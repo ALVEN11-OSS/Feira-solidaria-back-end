@@ -1,4 +1,6 @@
-const { getAllProdutos, getProdutoById, createProduto, updateProduto, deleteProduto } = require('../models/produtoModel');
+const { getAllProdutos, getProdutoById, createProduto, updateProduto, deleteProduto } = require('../models/produtoModels');
+const produtos = require("../models/produtoModels");
+
 
 const getAllProdutosHandler = async (req, res) => {
     try {

@@ -4,7 +4,8 @@
   "description": "Projeto com Prisma",
   "main": "index.js",
   "scripts": {
-    "dev": "node index.js",
+    "dev": "nodemon src/index.js",
+    "start": "node src/index.js",
     "prisma:generate": "npx prisma generate",
     "prisma:migrate": "npx prisma migrate dev",
     "prisma:studio": "npx prisma studio",
@@ -12,11 +13,14 @@
     "test": "jest --runInBand"
   },
   "devDependencies": {
-    "prisma": "^6.13.0",
     "jest": "^29.0.0",
+    "nodemon": "^3.1.10",
+    "prisma": "^6.13.0",
     "supertest": "^6.0.0"
   },
   "dependencies": {
-    "@prisma/client": "^6.13.0"
+    "@prisma/client": "^6.13.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0"
   }
 }
