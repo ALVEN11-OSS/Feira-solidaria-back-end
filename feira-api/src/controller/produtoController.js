@@ -1,10 +1,15 @@
-const { getAllProdutos, getProdutoById, createProduto, updateProduto, deleteProduto } = require('../models/produtoModels');
-const produtos = require("../models/produtoModels");
+const {
+  listarProdutos,
+  buscarProdutoPorId,
+  criarProduto,
+  atualizarProduto,
+  deletarProduto
+} = require('../services/produtoService');
 
 
 const getAllProdutosHandler = async (req, res) => {
     try {
-        const produtos = await getAllProdutos();
+        const produtos = await listarProdutos();
         res.status(200).json(produtos);
     } catch (error) {
         res.status(500).json({ error: error.message || 'Erro ao buscar produtos' });
@@ -14,7 +19,7 @@ const getAllProdutosHandler = async (req, res) => {
 const getProdutoByIdHandler = async (req, res) => {
     const id_produto = parseInt(req.params.id_produto);
     try {
-        const produto = await getProdutoById(id_produto);
+        const produto = await buscarProdutoPorId(id_produto);
         if (!produto) return res.status(404).json({ error: 'Produto não encontrado' });
         res.status(200).json(produto);
     } catch (error) {
@@ -24,7 +29,7 @@ const getProdutoByIdHandler = async (req, res) => {
 
 const addProdutoHandler = async (req, res) => {
     try {
-        const produto = await createProduto(req.body);
+        const produto = await criarProduto(req.body);
         res.status(201).json(produto);
     } catch (error) {
         res.status(500).json({ error: error.message || 'Erro ao criar produto' });
@@ -34,7 +39,7 @@ const addProdutoHandler = async (req, res) => {
 const updateProdutoHandler = async (req, res) => {
     const id_produto = parseInt(req.params.id_produto);
     try {
-        const produto = await updateProduto(id_produto, req.body);
+        const produto = await atualizarProduto(id_produto, req.body);
         res.status(200).json(produto);
     } catch (error) {
         if (error.message === 'Produto não encontrado') {
@@ -47,7 +52,7 @@ const updateProdutoHandler = async (req, res) => {
 const deleteProdutoHandler = async (req, res) => {
     const id_produto = parseInt(req.params.id_produto);
     try {
-        await deleteProduto(id_produto);
+        await deletarProduto(id_produto);
         res.status(204).send();
     } catch (error) {
         if (error.message === 'Produto não encontrado') {
