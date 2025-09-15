@@ -1,3 +1,6 @@
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const { SECRET } = require("../middleware/authMiddleware");
 const { getAllUsuarios, getUsuarioById, addUsuario, updateUsuario, deleteUsuario } = require('../models/usuarioModel');
 
 const getAllUsuariosHandler = async (req, res) => {
@@ -73,10 +76,47 @@ const deleteUsuarioHandler = async (req, res) => {
     }
 };
 
+const loginUsuarioHandler = async (req, res) => {
+    const { email, senha } = req.body;
+
+    try {
+        const usuario = await getUsuarioByIdOrEmail(email);
+
+        if (!usuario) {
+            res.status(401).json({ error: "Email ou senha inválidos" })
+        }
+
+        const senhaValida = await bcrypt.compare(senhaHash, usuario.senhaHash);
+        if (!senhaValida) {
+            return res.status(401).json({ error: "Email ou senha inválidos" });
+        }
+
+        const token = jwt.sign({ id: usuario.id_usuario }, SECRET, { expiresIn: "1h" });
+
+        res.json({ token });
+    } catch (error) {
+        res.status(500).json({ error:error.message });
+    }
+};
+
+const getMeHandler = async (req, res) => {
+    try {
+        const usuario = await getUsuarioById(req.userId);
+
+        if (!usuario) return res.status(404).json({ error: "Usuário não encontrado" });
+
+        res.json({ id: usuario.id_usuario, nome: usuario.nome, email: usuario.email });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
 module.exports = {
     getAllUsuariosHandler,
     getUsuarioByIdHandler,
     addUsuarioHandler,
     updateUsuarioHandler,
-    deleteUsuarioHandler
+    deleteUsuarioHandler,
+    loginUsuarioHandler,
+    getMeHandler
 };
