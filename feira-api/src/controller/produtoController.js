@@ -29,7 +29,8 @@ const getProdutoByIdHandler = async (req, res) => {
 
 const addProdutoHandler = async (req, res) => {
     try {
-        const produto = await criarProduto(req.body);
+        const payload = { ...req.body, doadorId: req.userId };
+        const produto = await criarProduto(payload);
         res.status(201).json(produto);
     } catch (error) {
         res.status(500).json({ error: error.message || 'Erro ao criar produto' });
