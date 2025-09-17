@@ -110,3 +110,4 @@ model Mensagem {
   autor        Usuario   @relation(fields: [autorId], references: [id_usuario])
   doacao       Doacao    @relation(fields: [doacaoId], references: [id_doacao])
 }
+
