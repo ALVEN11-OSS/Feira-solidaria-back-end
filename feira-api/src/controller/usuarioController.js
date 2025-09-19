@@ -1,3 +1,6 @@
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const { SECRET } = require("../middleware/authMiddleware");
 const { getAllUsuarios, getUsuarioById, addUsuario, updateUsuario, deleteUsuario } = require('../models/usuarioModel');
 
 const getAllUsuariosHandler = async (req, res) => {
@@ -24,6 +27,15 @@ const getUsuarioByIdHandler = async (req, res) => {
         res.status(500).json({ error: error.message || "Erro ao buscar usuário" });
     }
 };
+
+const getUsuario = async (req, res) => {
+  try {
+    // lógica pra buscar usuário
+  } catch (error) {
+    res.status(500).json({ error: "Erro ao buscar usuário" });
+  }
+};
+
 
 const addUsuarioHandler = async (req, res) => {
     const { nome, data_nascimento, email, senhaHash, telefone, cidade, bairro, avatarUrl } = req.body;
@@ -73,22 +85,39 @@ const deleteUsuarioHandler = async (req, res) => {
     }
 };
 
-const { getUsuarioComDoacoes } = require('../models/usuarioModel');
+const loginUsuarioHandler = async (req, res) => {
+    const { email, senha } = req.body;
 
-const getUsuario = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const usuario = await getUsuarioComDoacoes(Number(id));
+    try {
+        const usuario = await getUsuarioByIdOrEmail(email);
 
-    if (!usuario) {
-      return res.status(404).json({ error: "Usuário não encontrado" });
+        if (!usuario) {
+            res.status(401).json({ error: "Email ou senha inválidos" })
+        }
+
+        const senhaValida = await bcrypt.compare(senhaHash, usuario.senhaHash);
+        if (!senhaValida) {
+            return res.status(401).json({ error: "Email ou senha inválidos" });
+        }
+
+        const token = jwt.sign({ id: usuario.id_usuario }, SECRET, { expiresIn: "1h" });
+
+        res.json({ token });
+    } catch (error) {
+        res.status(500).json({ error:error.message });
     }
+};
 
-    res.json(usuario);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Erro ao buscar usuário" });
-  }
+const getMeHandler = async (req, res) => {
+    try {
+        const usuario = await getUsuarioById(req.userId);
+
+        if (!usuario) return res.status(404).json({ error: "Usuário não encontrado" });
+
+        res.json({ id: usuario.id_usuario, nome: usuario.nome, email: usuario.email });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
 };
 
 module.exports = {
@@ -97,5 +126,7 @@ module.exports = {
     addUsuarioHandler,
     updateUsuarioHandler,
     deleteUsuarioHandler,
+    loginUsuarioHandler,
+    getMeHandler,
     getUsuario
 };

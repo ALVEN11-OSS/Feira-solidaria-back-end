@@ -1,11 +1,16 @@
-const{getAllCategorias,getCategoriaById,addCategoria,updateCategoria,deleteCategoria} = require('../models/categoriaModels');
+const {
+  listarCategorias,
+  buscarCategoriaPorId,
+  criarCategoria,
+  atualizarCategoria,
+  deletarCategoria
+} = require('../services/categoriaService');
 
 const getAllCategoriasHandler = async(req, res) => {
     try{
-        const categorias = await getAllCategorias();
+        const categorias = await listarCategorias();
         res.status(200).json(categorias);
     }
-
     catch(error){
         res.status(500).json({error: error.message || "Erro ao buscar categorias"});
     }
@@ -13,35 +18,27 @@ const getAllCategoriasHandler = async(req, res) => {
 
 const getCategoriaByIdHandler = async(req, res) => {
     const id = parseInt(req.params.id_categoria);
-
     try{
-        const categoria = await getCategoriaById(id);
-
+        const categoria = await buscarCategoriaPorId(id);
         if(!categoria){
             return res.status(404).json({error: "Categoria não encontrada"});
         }
-
         res.status(200).json(categoria);
     }
-
     catch(error){
         res.status(500).json({error: "Erro ao buscar categoria"});
     }
 }
 
 const addCategoriaHandler = async(req, res) => {
-
     const{nome} = req.body;
-
     if(!nome){
         return res.status(400).json({error: "Nome é obrigatório"});
     }
-
     try{
-        const categoria = await addCategoria(nome);
+        const categoria = await criarCategoria(nome);
         res.status(201).json(categoria);
     }
-
     catch(error){
         res.status(500).json({error: error.message});
     }
@@ -49,19 +46,14 @@ const addCategoriaHandler = async(req, res) => {
 
 const updateCategoriaHandler = async(req, res) => {
     const id_categoria = parseInt(req.params.id_categoria);
-
     const{ nome } = req.body;
-
     if(!nome){
         return res.status(400).json({error: "Nome é obrigatório"});
     }
-
     try{
-        const categoria = await updateCategoria(id_categoria, nome);
-
+        const categoria = await atualizarCategoria(id_categoria, nome);
         res.status(200).json(categoria);
     }
-
     catch(error){
         if(error.message === 'Categoria não encontrada'){
             return res.status(404).json({error: error.message});
@@ -72,12 +64,10 @@ const updateCategoriaHandler = async(req, res) => {
 
 const deleteCategoriaHandler = async(req, res) => {
     const id_categoria = parseInt(req.params.id_categoria);
-
     try{
-        await deleteCategoria(id_categoria);
+        await deletarCategoria(id_categoria);
         res.status(204).send();
     }
-
     catch(error){
         if(error.message === 'Categoria não encontrada'){
             return res.status(404).json({error: error.message});

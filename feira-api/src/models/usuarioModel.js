@@ -29,12 +29,16 @@ const createUsuario = async (nome, email, senhaHash, telefone, cidade, bairro, a
     });
 }
 
-const updateUsuario = async (id_usuario, nome, email, senhaHash, telefone, cidade, bairro, avatarUrl) => {
-
-
+const updateUsuario = async (id, nome, email, senhaHash, telefone, cidade, bairro) => {
+ return prisma.Usuario.findUnique({
+        where: { 
+            id_usuario: id
+        }
+    });
 
     return prisma.Usuario.update({
-        where: { id_usuario: id_usuario },
+        where: { id_usuario: id },
+
         data: {
             nome: nome,
             email: email,
@@ -47,10 +51,10 @@ const updateUsuario = async (id_usuario, nome, email, senhaHash, telefone, cidad
     });
 }
 
-const deleteUsuario = async(id_usuario) => {
+const deleteUsuario = async(id) => {
     const usuario = await prisma.Usuario.findUnique({
         where: {
-            id: id_usuario
+            id_usuario: id
         }
     });
 
@@ -60,22 +64,15 @@ const deleteUsuario = async(id_usuario) => {
 
     return prisma.Usuario.delete({
         where: { 
-            id: id_usuario 
+            id_usuario: id
         }
     });
 }
-
-const getUsuarioComDoacoes = async (id_usuario) => {
-  const usuario = await prisma.usuario.findUnique({
-    where: { id_usuario },
-    include: {
-      doacoesFeitas: true,    // pega as doações que ele fez
-      doacoesRecebidas: true, // pega as doações que ele recebeu
-    }
-  });
-
-  return usuario;
-};
+const getUsuarioByIdOrEmail = async (email) => {
+    return prisma.Usuario.findUnique({
+        where: { email: email }
+    });
+}
 
 module.exports = {
     getAllUsuarios,
@@ -83,5 +80,5 @@ module.exports = {
     createUsuario,
     updateUsuario,
     deleteUsuario,
-    getUsuarioComDoacoes
+    getUsuarioByIdOrEmail
 };
