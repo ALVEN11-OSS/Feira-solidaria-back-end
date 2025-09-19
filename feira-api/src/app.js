@@ -22,10 +22,10 @@ app.use('/api/categorias', categoriaRoutes);
 app.use('/api/mensagens', mensagemRoutes);
 app.use(express.static(path.join(__dirname, "client", "dist")));
 
-app.get("*", (req, res) => {
+app.use((req, res) => {
     if (!req.path.startsWith("/api")) {
         res.sendFile(path.join(__dirname, "client", "dist", "index.html"));
-    }
+    } else { next(); }
 });
 
 module.exports = app;
