@@ -1,17 +1,26 @@
-const express = require('express');
+import express from "express";
+import {
+  addUsuarioHandler,
+  loginUsuario,
+  getMe,
+  updateUsuarioHandler,
+  deleteUsuarioHandler,
+  getAllUsuariosHandler,
+  getUsuarioByIdHandler
+} from "../controller/usuarioController.js";
+import { authMiddleware } from "../middleware/authMiddleware.js";
+
 const router = express.Router();
-const { autenticar } = require("../middleware/authMiddleware")
-const {getAllUsuariosHandler,getUsuarioByIdHandler,getUsuario,addUsuarioHandler,updateUsuarioHandler,deleteUsuarioHandler, loginUsuarioHandler, getMeHandler} = require('../controller/usuarioController');
 
-router.get('/', getAllUsuariosHandler);
-router.get('/:id_usuario', getUsuarioByIdHandler);
-router.post('/', addUsuarioHandler);
-router.put('/:id_usuario', updateUsuarioHandler);
-router.get('/:id_usuario/doacoes', getUsuario);
-router.delete('/:id_usuario', deleteUsuarioHandler);
-router.post('/login', loginUsuarioHandler);
-router.get('/me', autenticar, getMeHandler)
+// AUTENTICAÇÃO
+router.post("/", addUsuarioHandler);        // registrar
+router.post("/login", loginUsuario); // login
 
-module.exports = router;
+// USUÁRIO
+router.get("/", authMiddleware, getAllUsuariosHandler);      // todos os usuários
+router.get("/me", authMiddleware, getMe);            // usuário logado
+router.get("/:id", authMiddleware, getUsuarioByIdHandler);  // usuário por id
+router.put("/:id", authMiddleware, updateUsuarioHandler);   // atualizar
+router.delete("/:id", authMiddleware, deleteUsuarioHandler);// deletar
 
-
+export default router;

@@ -1,17 +1,27 @@
-const jwt = require("jsonwebtoken");
-const SECRET = process.env.JWT_SECRET || 'minha_chave';
+import jwt from "jsonwebtoken";
 
-function autenticar(req, res, next) {
-  const authHeader = req.headers["authorization"];
-  const token = authHeader && authHeader.split(' ')[1];
-  if (!token) return res.status(401).json({ error: "Token não fornecido" });
+// Se tiver .env, pega de lá; senão usa segredo default
+const JWT_SECRET = process.env.JWT_SECRET || "segredo123";
 
-  jwt.verify(token, SECRET, (err, decoded) => {
-    if (err) return res.status(403).json({ error: "Token inválido ou expirado" });
+/**
+ * Middleware de autenticação
+ * Protege rotas que precisam de usuário logado
+ */
+export const authMiddleware = (req, res, next) => {
+  const authHeader = req.headers.authorization;
 
-    req.userId = decoded.id;
+  if (!authHeader) {
+    return res.status(401).json({ error: "Token não fornecido" });
+  }
+
+  // Espera formato "Bearer <token>"
+  const [, token] = authHeader.split(" ");
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    req.userId = decoded.id; // salva o id do usuário no req
     next();
-  });
-}
-
-module.exports = { autenticar, SECRET };
+  } catch (err) {
+    return res.status(401).json({ error: "Token inválido" });
+  }
+};
