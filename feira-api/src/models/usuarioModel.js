@@ -71,11 +71,18 @@ const deleteUsuario = async(id) => {
     });
 }
 
-const getUsuarioByIdOrEmail = async (email) => {
+const getUsuarioByEmail = async (email) => {
     return prisma.Usuario.findUnique({
-        where: { email: email }
+        where: { email: email },
     });
-}
+};
+
+const getUsuarioByIdOrEmail = async (identifier) => {
+    if (typeof identifier === "number") {
+        return prisma.Usuario.findUnique({ where: { id_usuario: identifier } });
+    }
+    return prisma.Usuario.findUnique({ where: { email: identifier } });
+};
 
 module.exports = {
     getAllUsuarios,
@@ -83,5 +90,6 @@ module.exports = {
     createUsuario,
     updateUsuario,
     deleteUsuario,
-    getUsuarioByIdOrEmail
+    getUsuarioByIdOrEmail,
+    getUsuarioByEmail
 };

@@ -1,14 +1,19 @@
 const express = require('express');
 const router = express.Router();
 const { autenticar } = require("../middleware/authMiddleware")
-const {getAllUsuariosHandler,getUsuarioByIdHandler,addUsuarioHandler,updateUsuarioHandler,deleteUsuarioHandler, loginUsuarioHandler, getMeHandler} = require('../controller/usuarioController');
+const {getAllUsuariosHandler,getUsuarioByIdHandler,addUsuarioHandler,updateUsuarioHandler,deleteUsuarioHandler, loginUsuarioHandler, getMeHandler, uploadAvatarHandler} = require('../controller/usuarioController');
+const upload = require("../middleware/upload");
 
 router.get('/', getAllUsuariosHandler);
 router.get('/:id_usuario', getUsuarioByIdHandler);
+router.get('/me', autenticar, getMeHandler);
+
 router.post('/', addUsuarioHandler);
-router.put('/:id_usuario', updateUsuarioHandler);
-router.delete('/:id_usuario', deleteUsuarioHandler);
 router.post('/login', loginUsuarioHandler);
-router.get('/me', autenticar, getMeHandler)
+router.post('/avatar', autenticar, upload.single('avatar'), uploadAvatarHandler)
+
+router.put('/:id_usuario', updateUsuarioHandler);
+
+router.delete('/:id_usuario', deleteUsuarioHandler);
 
 module.exports = router;

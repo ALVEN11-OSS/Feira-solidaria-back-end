@@ -10,6 +10,9 @@ const categoriaRoutes = require('./routers/categoriaRoute');
 app.use(express.json());
 app.use(cors());
 
+const path = require('path');
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+
 app.get('/', (req, res) => {
     res.send('API Feira Solidária funcionando!');
 });

@@ -1,7 +1,9 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { SECRET } = require("../middleware/authMiddleware");
-const { getAllUsuarios, getUsuarioById, addUsuario, updateUsuario, deleteUsuario } = require('../models/usuarioModel');
+const { getAllUsuarios, getUsuarioByIdOrEmail, addUsuario, updateUsuario, deleteUsuario } = require('../models/usuarioModel');
+const prisma = require("../prisma");
+const { none } = require("../middleware/upload");
 
 const getAllUsuariosHandler = async (req, res) => {
     try {
@@ -80,22 +82,26 @@ const loginUsuarioHandler = async (req, res) => {
     const { email, senha } = req.body;
 
     try {
+        if (!email || !senha) {
+            return res.status(400).json({ error: "Email e senha são obrigatórios" });
+        }
+
         const usuario = await getUsuarioByIdOrEmail(email);
 
         if (!usuario) {
-            res.status(401).json({ error: "Email ou senha inválidos" })
+            return res.status(401).json({ error: "Email ou senha inválidos" });
         }
 
-        const senhaValida = await bcrypt.compare(senhaHash, usuario.senhaHash);
+        const senhaValida = await bcrypt.compare(senha, usuario.senhaHash);
         if (!senhaValida) {
             return res.status(401).json({ error: "Email ou senha inválidos" });
         }
 
         const token = jwt.sign({ id: usuario.id_usuario }, SECRET, { expiresIn: "1h" });
 
-        res.json({ token });
+        return res.json({ token, usuario: { id_usuario: usuario.id_usuario, nome: usuario.nome, email: usuario.email, avatarUrl: usuario.avatarUrl } });
     } catch (error) {
-        res.status(500).json({ error:error.message });
+        console.error(500).json({ error: error.message || "Erro interno"});
     }
 };
 
@@ -111,6 +117,27 @@ const getMeHandler = async (req, res) => {
     }
 };
 
+const uploadAvatarHandler = async (req, res) => {
+    try {
+        const userId = req.userId || (req.params && Number(req.params.id_usuario)); //userId preenchido pelo authMiddleware
+
+        if (!userId) return res.status(401).json({ error: "Usuário não autenticado" });
+        if (!req.file) return res.status(400).json({ error: "Arquivo não enviado" });
+
+        const avatarUrl = `/uploads/${req.file.filename}`;
+
+        const updated = await prisma.usuario.update({
+            where: { id_usuario: Number(userId) },
+            data: { avatarUrl },
+        });
+
+        return res.status(200).json({ avatarUrl, usuario: updated });
+    } catch (err) {
+        console.error("uploadAvatarHandler:", err);
+        return res.status(500).json({ error: "Erro ao enviar avatar" });
+    }
+};
+
 module.exports = {
     getAllUsuariosHandler,
     getUsuarioByIdHandler,
@@ -118,5 +145,6 @@ module.exports = {
     updateUsuarioHandler,
     deleteUsuarioHandler,
     loginUsuarioHandler,
-    getMeHandler
+    getMeHandler,
+    uploadAvatarHandler
 };
