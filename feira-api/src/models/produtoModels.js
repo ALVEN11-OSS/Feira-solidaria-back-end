@@ -3,32 +3,32 @@ const prisma = new PrismaClient();
 
 
 const getAllProdutos = async () => {
-  return prisma.Produto.findMany({
+  return prisma.produto.findMany({
     orderBy: { id_produto: 'asc' }
   });
 };
 
 const getProdutoById = async (id) => {
-  return prisma.Produto.findUnique({
+  return prisma.produto.findUnique({
     where: { id_produto: Number(id) }
   });
 };
 
 const createProduto = async (data) => {
-  return prisma.Produto.create({
+  return prisma.produto.create({
     data
   });
 };
 
 const updateProduto = async (id, data) => {
-  return prisma.Produto.update({
+  return prisma.produto.update({
     where: { id_produto: Number(id) },
     data
   });
 };
 
 const deleteProduto = async (id) => {
-  return prisma.Produto.delete({
+  return prisma.produto.delete({
     where: { id_produto: Number(id) }
   });
 };

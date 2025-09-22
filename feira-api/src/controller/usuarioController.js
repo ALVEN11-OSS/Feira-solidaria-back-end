@@ -1,7 +1,7 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { SECRET } = require("../middleware/authMiddleware");
-const { getAllUsuarios, getUsuarioByIdOrEmail, addUsuario, updateUsuario, deleteUsuario } = require('../models/usuarioModel');
+const { getAllUsuarios, getUsuarioByIdOrEmail, getUsuarioById, createUsuario, updateUsuario, deleteUsuario } = require('../models/usuarioModel');
 const prisma = require("../prisma");
 const { none } = require("../middleware/upload");
 
@@ -30,15 +30,15 @@ const getUsuarioByIdHandler = async (req, res) => {
     }
 };
 
-const addUsuarioHandler = async (req, res) => {
-    const { nome, data_nascimento, email, senhaHash, telefone, cidade, bairro } = req.body;
+const createUsuarioHandler = async (req, res) => {
+    const { nome, email, senhaHash, telefone, cidade, bairro } = req.body;
 
     if (!nome) {
         return res.status(400).json({ error: "Nome é obrigatório" });
     }
 
     try {
-        const usuario = await addUsuario(nome, data_nascimento, email, senhaHash, telefone, cidade, bairro);
+        const usuario = await createUsuario(nome, email, senhaHash, telefone, cidade, bairro);
         res.status(201).json(usuario);
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -47,14 +47,14 @@ const addUsuarioHandler = async (req, res) => {
 
 const updateUsuarioHandler = async (req, res) => {
     const id_usuario = parseInt(req.params.id_usuario);
-    const { nome, data_nascimento, email, senhaHash, telefone, cidade, bairro } = req.body;
+    const { nome, email, senhaHash, telefone, cidade, bairro } = req.body;
 
     if (!nome) {
         return res.status(400).json({ error: "Nome é obrigatório" });
     }
 
     try {
-        const usuario = await updateUsuario(id_usuario, nome, data_nascimento, email, senhaHash, telefone, cidade, bairro);
+        const usuario = await updateUsuario(id_usuario, nome, email, senhaHash, telefone, cidade, bairro);
         res.status(200).json(usuario);
     } catch (error) {
         if (error.message === 'Usuario não encontrado') {
@@ -101,19 +101,35 @@ const loginUsuarioHandler = async (req, res) => {
 
         return res.json({ token, usuario: { id_usuario: usuario.id_usuario, nome: usuario.nome, email: usuario.email, avatarUrl: usuario.avatarUrl } });
     } catch (error) {
-        console.error(500).json({ error: error.message || "Erro interno"});
+        console.error("LoginUsuarioHandler error:", error);
+        return res.status(500).json({error: error.message || "Erro interno"})
     }
 };
 
 const getMeHandler = async (req, res) => {
     try {
-        const usuario = await getUsuarioById(req.userId);
+        console.log("getMeHandler chamado, req.user =", req.user, "re.userId =", req.userId);
+        const idFromReq = req.userId ?? (req.user && (req.user.id ?? req.user.id_usuario));
+        if (!idFromReq) {
+            console.log("===> getMeHandler: id do usuário ausente. Não autenticado.");
+            return res.status(401).json({error: "Usuário não autenticado"});
+        }
+
+        const idNum = Number(idFromReq);
+        if (!Number.isInteger(idNum)) {
+            console.log("===> getMeHandler: id inválido recebido:", idFromReq);
+            return res.status(400).json({error: "ID do usuário inválido"})
+        }
+
+        const usuario = await getUsuarioById(idNum);
+        console.log("===> getMeHandler: usuário do model =", !!usuario, usuario ? {id: usuario.id_usuario, email: usuario.email} : null);
 
         if (!usuario) return res.status(404).json({ error: "Usuário não encontrado" });
 
-        res.json({ id: usuario.id_usuario, nome: usuario.nome, email: usuario.email });
+        return res.json({id: usuario.id_usuario, nome: usuario.nome, email: usuario.email, avatarUrl: usuario.avatarUrl});
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        console.log("getMeHandler error:", error && error.stack ? error.stack : error);
+        return res.status(500).json({error: error.message || "Erro interno"});
     }
 };
 
@@ -141,7 +157,7 @@ const uploadAvatarHandler = async (req, res) => {
 module.exports = {
     getAllUsuariosHandler,
     getUsuarioByIdHandler,
-    addUsuarioHandler,
+    createUsuarioHandler,
     updateUsuarioHandler,
     deleteUsuarioHandler,
     loginUsuarioHandler,
