@@ -108,17 +108,14 @@ const loginUsuarioHandler = async (req, res) => {
 
 const getMeHandler = async (req, res) => {
     try {
-        console.log("getMeHandler chamado, req.user =", req.user, "re.userId =", req.userId);
-        const idFromReq = req.userId ?? (req.user && (req.user.id ?? req.user.id_usuario));
-        if (!idFromReq) {
-            console.log("===> getMeHandler: id do usuário ausente. Não autenticado.");
-            return res.status(401).json({error: "Usuário não autenticado"});
-        }
+        console.log("===> getMeHandler chamado, req.user =", req.user, "re.userId =", req.userId);
+        
+        const idNum = req.userId ?? (req.user && (Number(req.user.id ?? req.user.id_usuario)));
+        console.log("===> getMeHandler: idNum final =", idNum);
 
-        const idNum = Number(idFromReq);
         if (!Number.isInteger(idNum)) {
-            console.log("===> getMeHandler: id inválido recebido:", idFromReq);
-            return res.status(400).json({error: "ID do usuário inválido"})
+            console.log("===> getMeHandler: id inválido ou ausente:", idNum);
+            return res.status(401).json({error: "Usuário não autenticado"});
         }
 
         const usuario = await getUsuarioById(idNum);

@@ -5,15 +5,14 @@ const {getAllUsuariosHandler, getUsuarioByIdHandler, createUsuarioHandler, updat
 const upload = require("../middleware/upload");
 
 router.get('/', getAllUsuariosHandler);
-router.get('/:id_usuario', getUsuarioByIdHandler);
 router.get('/me', autenticar, getMeHandler);
+router.get('/:id_usuario', getUsuarioByIdHandler);
 
 router.post('/', createUsuarioHandler);
 router.post('/login', loginUsuarioHandler);
 router.post('/avatar', autenticar, upload.single('avatar'), uploadAvatarHandler)
 
 router.put('/:id_usuario', updateUsuarioHandler);
-
 router.delete('/:id_usuario', deleteUsuarioHandler);
 
 module.exports = router;
